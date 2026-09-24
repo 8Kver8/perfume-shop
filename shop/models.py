@@ -1,0 +1,76 @@
+from django.db import models
+
+
+class Brand(models.Model):
+    name = models.TextField('Название')
+    country = models.TextField('Страна', blank=True, default='')
+
+    class Meta:
+        verbose_name = 'Бренд'
+        verbose_name_plural = 'Бренды'
+
+    def __str__(self):
+        return self.name
+
+
+class Category(models.Model):
+    name = models.TextField('Название')
+    description = models.TextField('Описание', blank=True, default='')
+
+    class Meta:
+        verbose_name = 'Категория'
+        verbose_name_plural = 'Категории'
+
+    def __str__(self):
+        return self.name
+
+
+class Perfume(models.Model):
+    brand = models.ForeignKey('Brand', on_delete=models.CASCADE, related_name='perfumes', verbose_name='Бренд')
+    category = models.ForeignKey('Category', on_delete=models.SET_NULL, null=True, blank=True, related_name='perfumes', verbose_name='Категория')
+    name = models.TextField('Название')
+    description = models.TextField('Описание', blank=True, default='')
+    volume_ml = models.IntegerField('Объём, мл', default=50)
+    price = models.DecimalField('Цена', max_digits=10, decimal_places=2, default=0)
+    stock_quantity = models.IntegerField('Остаток на складе', default=0)
+
+    class Meta:
+        verbose_name = 'Парфюм'
+        verbose_name_plural = 'Парфюмы'
+
+    def __str__(self):
+        return self.name
+
+
+class Order(models.Model):
+    class Status(models.TextChoices):
+        created = 'created', 'Создан'
+        paid = 'paid', 'Оплачен'
+        shipped = 'shipped', 'Отправлен'
+        delivered = 'delivered', 'Доставлен'
+        cancelled = 'cancelled', 'Отменён'
+
+    status = models.CharField('Статус', max_length=20, choices=Status.choices, default=Status.created)
+    total_price = models.DecimalField('Итоговая сумма', max_digits=10, decimal_places=2, default=0)
+    delivery_address = models.TextField('Адрес доставки', blank=True, default='')
+
+    class Meta:
+        verbose_name = 'Заказ'
+        verbose_name_plural = 'Заказы'
+
+    def __str__(self):
+        return f'Заказ #{self.id}'
+
+
+class OrderItem(models.Model):
+    order = models.ForeignKey('Order', on_delete=models.CASCADE, related_name='items', verbose_name='Заказ')
+    perfume = models.ForeignKey('Perfume', on_delete=models.CASCADE, related_name='order_items', verbose_name='Парфюм')
+    quantity = models.IntegerField('Количество', default=1)
+    price_at_purchase = models.DecimalField('Цена при покупке', max_digits=10, decimal_places=2, default=0)
+
+    class Meta:
+        verbose_name = 'Позиция заказа'
+        verbose_name_plural = 'Позиции заказа'
+
+    def __str__(self):
+        return f'{self.perfume.name} x {self.quantity}'
