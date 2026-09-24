@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+local.py
+*.sqlite3
+.venv/
+.vscode/
+.pytest_cache/
+static/
+media/
