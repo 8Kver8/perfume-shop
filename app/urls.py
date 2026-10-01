@@ -1,0 +1,25 @@
+from django.conf import settings
+from django.conf.urls.static import static
+from django.contrib import admin
+from django.urls import include, path
+from rest_framework.routers import DefaultRouter
+
+from shop.api import (
+    BrandViewSet,
+    CategoryViewSet,
+    OrderItemViewSet,
+    OrderViewSet,
+    PerfumeViewSet,
+)
+
+router = DefaultRouter()
+router.register('brands', BrandViewSet, basename='brands')
+router.register('categories', CategoryViewSet, basename='categories')
+router.register('perfumes', PerfumeViewSet, basename='perfumes')
+router.register('orders', OrderViewSet, basename='orders')
+router.register('order-items', OrderItemViewSet, basename='order-items')
+
+urlpatterns = [
+    path('admin/', admin.site.urls),
+    path('api/', include(router.urls)),
+] + static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)
