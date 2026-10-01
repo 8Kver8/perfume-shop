@@ -43,7 +43,7 @@ class PerfumeViewSet(
     mixins.DestroyModelMixin,
     GenericViewSet,
 ):
-    queryset = Perfume.objects.all().order_by('-id')
+    queryset = Perfume.objects.select_related('brand', 'category').order_by('-id')
     serializer_class = PerfumeSerializer
 
 
@@ -67,5 +67,5 @@ class OrderItemViewSet(
     mixins.DestroyModelMixin,
     GenericViewSet,
 ):
-    queryset = OrderItem.objects.all().order_by('-id')
+    queryset = OrderItem.objects.select_related('order', 'perfume').order_by('-id')
     serializer_class = OrderItemSerializer
