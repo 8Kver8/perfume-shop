@@ -7,3 +7,8 @@ local.py
 .pytest_cache/
 static/
 media/
+client/node_modules/
+client/dist/
+client/package-lock.json
+all_project*.txt
+project_code.txt
