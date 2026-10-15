@@ -4,6 +4,7 @@ from django.db import models
 class Brand(models.Model):
     name = models.TextField('Название')
     country = models.TextField('Страна', blank=True, default='')
+    logo = models.ImageField('Логотип', upload_to='brands/', null=True, blank=True)
 
     class Meta:
         verbose_name = 'Бренд'
@@ -16,6 +17,7 @@ class Brand(models.Model):
 class Category(models.Model):
     name = models.TextField('Название')
     description = models.TextField('Описание', blank=True, default='')
+    picture = models.ImageField('Изображение', upload_to='categories/', null=True, blank=True)
 
     class Meta:
         verbose_name = 'Категория'
@@ -33,6 +35,7 @@ class Perfume(models.Model):
     volume_ml = models.IntegerField('Объём, мл', default=50)
     price = models.DecimalField('Цена', max_digits=10, decimal_places=2, default=0)
     stock_quantity = models.IntegerField('Остаток на складе', default=0)
+    bottle_image = models.ImageField('Изображение флакона', upload_to='perfumes/', null=True, blank=True)
 
     class Meta:
         verbose_name = 'Парфюм'
