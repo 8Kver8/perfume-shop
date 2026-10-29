@@ -9,6 +9,7 @@ from shop.api import (
     CategoryViewSet,
     OrderItemViewSet,
     OrderViewSet,
+    PerfumeGalleryViewSet,
     PerfumeViewSet,
 )
 
@@ -16,6 +17,7 @@ router = DefaultRouter()
 router.register('brands', BrandViewSet, basename='brands')
 router.register('categories', CategoryViewSet, basename='categories')
 router.register('perfumes', PerfumeViewSet, basename='perfumes')
+router.register('gallery', PerfumeGalleryViewSet, basename='gallery')
 router.register('orders', OrderViewSet, basename='orders')
 router.register('order-items', OrderItemViewSet, basename='order-items')
 

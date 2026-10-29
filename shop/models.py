@@ -45,6 +45,19 @@ class Perfume(models.Model):
         return self.name
 
 
+class PerfumeGallery(models.Model):
+    perfume = models.ForeignKey('Perfume', on_delete=models.CASCADE, related_name='gallery', verbose_name='Парфюм')
+    image = models.ImageField('Изображение', upload_to='perfume_gallery/')
+    caption = models.TextField('Подпись', blank=True, default='')
+
+    class Meta:
+        verbose_name = 'Фото галереи'
+        verbose_name_plural = 'Галерея парфюма'
+
+    def __str__(self):
+        return f'{self.perfume.name} #{self.id}'
+
+
 class Order(models.Model):
     class Status(models.TextChoices):
         created = 'created', 'Создан'
