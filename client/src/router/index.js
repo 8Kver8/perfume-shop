@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import MainPage from '@/pages/MainPage.vue'
+import LoginPage from '@/pages/LoginPage.vue'
 import BrandsPage from '@/pages/BrandsPage.vue'
 import CategoriesPage from '@/pages/CategoriesPage.vue'
 import PerfumesPage from '@/pages/PerfumesPage.vue'
@@ -10,6 +11,7 @@ const router = createRouter({
   linkActiveClass: 'active',
   routes: [
     { path: '/', component: MainPage },
+    { path: '/login', component: LoginPage },
     { path: '/brands', component: BrandsPage },
     { path: '/categories', component: CategoriesPage },
     { path: '/perfumes', component: PerfumesPage },
