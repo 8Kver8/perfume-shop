@@ -66,6 +66,8 @@ class Order(models.Model):
         delivered = 'delivered', 'Доставлен'
         cancelled = 'cancelled', 'Отменён'
 
+    client = models.ForeignKey('auth.User', on_delete=models.CASCADE, null=True, blank=True, related_name='orders', verbose_name='Клиент')
+    manager = models.ForeignKey('auth.User', on_delete=models.SET_NULL, null=True, blank=True, related_name='managed_orders', verbose_name='Менеджер')
     status = models.CharField('Статус', max_length=20, choices=Status.choices, default=Status.created)
     total_price = models.DecimalField('Итоговая сумма', max_digits=10, decimal_places=2, default=0)
     delivery_address = models.TextField('Адрес доставки', blank=True, default='')
