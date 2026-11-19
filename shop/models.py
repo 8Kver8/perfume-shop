@@ -1,4 +1,32 @@
+from django.contrib.auth.models import User
 from django.db import models
+from django.db.models.signals import post_save
+from django.dispatch import receiver
+
+
+class Profile(models.Model):
+    class Role(models.IntegerChoices):
+        undefined = 0, 'Неопределённый'
+        client = 1, 'Клиент'
+        manager = 2, 'Менеджер'
+
+    user = models.OneToOneField('auth.User', on_delete=models.CASCADE, null=True, blank=True, related_name='profile')
+    role = models.IntegerField('Роль', choices=Role.choices, default=Role.client)
+    name = models.CharField('Имя', max_length=150, blank=True, default='')
+    phone = models.CharField('Телефон', max_length=20, blank=True, default='')
+
+    class Meta:
+        verbose_name = 'Профиль'
+        verbose_name_plural = 'Профили'
+
+    def __str__(self):
+        return self.user.username if self.user else f'Profile {self.id}'
+
+
+@receiver(post_save, sender=User)
+def on_user_create(sender, instance, created, **kwargs):
+    if created:
+        Profile.objects.create(user=instance, role=Profile.Role.client)
 
 
 class Brand(models.Model):

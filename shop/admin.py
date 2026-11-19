@@ -1,10 +1,15 @@
 from django.contrib import admin
-from shop.models import Brand, Category, Order, OrderItem, Perfume, PerfumeGallery
+from shop.models import Brand, Category, Order, OrderItem, Perfume, PerfumeGallery, Profile
 
 
 class PerfumeGalleryInline(admin.TabularInline):
     model = PerfumeGallery
     extra = 1
+
+
+@admin.register(Profile)
+class ProfileAdmin(admin.ModelAdmin):
+    list_display = ['id', 'user', 'role', 'name', 'phone']
 
 
 @admin.register(Brand)
@@ -30,7 +35,7 @@ class PerfumeGalleryAdmin(admin.ModelAdmin):
 
 @admin.register(Order)
 class OrderAdmin(admin.ModelAdmin):
-    list_display = ['id', 'status', 'total_price']
+    list_display = ['id', 'client', 'manager', 'status', 'total_price']
 
 
 @admin.register(OrderItem)
