@@ -11,6 +11,9 @@ class PerfumeGalleryInline(admin.TabularInline):
 class ProfileAdmin(admin.ModelAdmin):
     list_display = ['id', 'user', 'role', 'name', 'phone']
 
+    def has_add_permission(self, request):
+        return False
+
 
 @admin.register(Brand)
 class BrandAdmin(admin.ModelAdmin):
