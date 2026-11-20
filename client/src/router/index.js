@@ -7,6 +7,7 @@ import PerfumesPage from '@/pages/PerfumesPage.vue'
 import GalleryPage from '@/pages/GalleryPage.vue'
 import OrdersPage from '@/pages/OrdersPage.vue'
 import OrderItemsPage from '@/pages/OrderItemsPage.vue'
+import CartPage from '@/pages/CartPage.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -20,6 +21,7 @@ const router = createRouter({
     { path: '/gallery', component: GalleryPage },
     { path: '/orders', component: OrdersPage },
     { path: '/order-items', component: OrderItemsPage },
+    { path: '/cart', component: CartPage },
   ],
 })
 
