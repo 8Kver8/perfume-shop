@@ -99,6 +99,8 @@ class Order(models.Model):
     status = models.CharField('Статус', max_length=20, choices=Status.choices, default=Status.created)
     total_price = models.DecimalField('Итоговая сумма', max_digits=10, decimal_places=2, default=0)
     delivery_address = models.TextField('Адрес доставки', blank=True, default='')
+    comment = models.TextField('Комментарий', blank=True, default='')
+    tracking_number = models.TextField('Трек-номер', blank=True, default='')
 
     class Meta:
         verbose_name = 'Заказ'

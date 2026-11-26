@@ -38,7 +38,7 @@ class PerfumeGalleryAdmin(admin.ModelAdmin):
 
 @admin.register(Order)
 class OrderAdmin(admin.ModelAdmin):
-    list_display = ['id', 'client', 'manager', 'status', 'total_price']
+    list_display = ['id', 'client', 'manager', 'status', 'total_price', 'tracking_number']
 
 
 @admin.register(OrderItem)
