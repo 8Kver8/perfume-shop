@@ -16,7 +16,7 @@ const total = ref(0)
 const stats = ref(null)
 const loading = ref(false)
 
-const filters = ref({ id: '', status: '', client: '', client_username: '', delivery_address: '', tracking_number: '', price_min: '', price_max: '' })
+const filters = ref({ id: '', status: '', client: '', client_username: '', manager_username: '', perfume_name: '', delivery_address: '', tracking_number: '', comment: '', price_min: '', price_max: '' })
 const orderToAdd = ref({ client: null, manager: null, status: 'created', delivery_address: '', tracking_number: '', comment: '' })
 const orderToEdit = ref({})
 
@@ -28,7 +28,7 @@ function getFilterParams() {
   return params
 }
 function resetFilters() {
-  filters.value = { id: '', status: '', client: '', client_username: '', delivery_address: '', tracking_number: '', price_min: '', price_max: '' }
+  filters.value = { id: '', status: '', client: '', client_username: '', manager_username: '', perfume_name: '', delivery_address: '', tracking_number: '', comment: '', price_min: '', price_max: '' }
 }
 
 function showError(err, fallback) {
@@ -148,8 +148,11 @@ onBeforeMount(() => { fetchOrders(); fetchStats(); fetchUsers() })
             </select>
           </div>
           <div v-else class="mb-2"><label class="form-label small text-muted mb-1">Логин клиента</label><input v-model="filters.client_username" type="text" class="form-control form-control-sm" placeholder="Например: client1"></div>
+          <div v-if="isSuperuser" class="mb-2"><label class="form-label small text-muted mb-1">Менеджер</label><input v-model="filters.manager_username" type="text" class="form-control form-control-sm" placeholder="Например: manager1"></div>
+          <div class="mb-2"><label class="form-label small text-muted mb-1">Состав (аромат)</label><input v-model="filters.perfume_name" type="text" class="form-control form-control-sm" placeholder="Название парфюма..."></div>
           <div class="mb-2"><label class="form-label small text-muted mb-1">Трек-номер</label><input v-model="filters.tracking_number" type="text" class="form-control form-control-sm"></div>
           <div class="mb-2"><label class="form-label small text-muted mb-1">Адрес доставки</label><input v-model="filters.delivery_address" type="text" class="form-control form-control-sm"></div>
+          <div class="mb-2"><label class="form-label small text-muted mb-1">Комментарий</label><input v-model="filters.comment" type="text" class="form-control form-control-sm" placeholder="Поиск по комментарию..."></div>
           <div class="row g-2 mb-3">
             <div class="col-6"><label class="form-label small text-muted mb-1">Сумма от</label><input v-model="filters.price_min" type="number" min="0" class="form-control form-control-sm"></div>
             <div class="col-6"><label class="form-label small text-muted mb-1">Сумма до</label><input v-model="filters.price_max" type="number" min="0" class="form-control form-control-sm"></div>

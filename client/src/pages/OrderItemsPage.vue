@@ -11,7 +11,7 @@ const total = ref(0)
 const stats = ref(null)
 const loading = ref(false)
 
-const filters = ref({ client_username: '', order: '', perfume_name: '', price_min: '', price_max: '' })
+const filters = ref({ client_username: '', order: '', perfume_name: '', quantity_min: '', quantity_max: '', price_min: '', price_max: '' })
 const toAdd = ref({ order: '', perfume: '', quantity: 1, price_at_purchase: '' })
 const toEdit = ref({})
 
@@ -54,7 +54,7 @@ function getFilterParams() {
   return params
 }
 function resetFilters() {
-  filters.value = { client_username: '', order: '', perfume_name: '', price_min: '', price_max: '' }
+  filters.value = { client_username: '', order: '', perfume_name: '', quantity_min: '', quantity_max: '', price_min: '', price_max: '' }
 }
 
 function showError(err, fallback) {
@@ -175,6 +175,10 @@ onBeforeMount(() => { fetchOptions(); fetchItems(); fetchStats() })
           <div class="mb-2"><label class="form-label small text-muted mb-1">Логин клиента</label><input v-model="filters.client_username" type="text" class="form-control form-control-sm" placeholder="Например: client1"></div>
           <div class="mb-2"><label class="form-label small text-muted mb-1">№ заказа</label><input v-model="filters.order" type="number" min="1" class="form-control form-control-sm"></div>
           <div class="mb-2"><label class="form-label small text-muted mb-1">Парфюм</label><input v-model="filters.perfume_name" type="text" class="form-control form-control-sm" placeholder="Название..."></div>
+          <div class="row g-2 mb-2">
+            <div class="col-6"><label class="form-label small text-muted mb-1">Кол-во от</label><input v-model="filters.quantity_min" type="number" min="1" class="form-control form-control-sm"></div>
+            <div class="col-6"><label class="form-label small text-muted mb-1">Кол-во до</label><input v-model="filters.quantity_max" type="number" min="1" class="form-control form-control-sm"></div>
+          </div>
           <div class="row g-2 mb-3">
             <div class="col-6"><label class="form-label small text-muted mb-1">Цена от</label><input v-model="filters.price_min" type="number" min="0" class="form-control form-control-sm"></div>
             <div class="col-6"><label class="form-label small text-muted mb-1">Цена до</label><input v-model="filters.price_max" type="number" min="0" class="form-control form-control-sm"></div>
@@ -189,7 +193,7 @@ onBeforeMount(() => { fetchOptions(); fetchItems(); fetchStats() })
           <div class="row g-2 mb-2">
             <div class="col-md-8">
               <div class="form-floating">
-                <input v-model="toAdd.perfume" type="text" list="oiPerfumesList" class="form-control" id="oiPerfume" placeholder="ID или название" autocomplete="off" required>
+                <input v-model="toAdd.perfume" @input="onAddPerfumeInput" type="text" list="oiPerfumesList" class="form-control" id="oiPerfume" placeholder="ID или название" autocomplete="off" required>
                 <label for="oiPerfume">Парфюм (выберите ID из списка)</label>
               </div>
             </div>
@@ -265,7 +269,7 @@ onBeforeMount(() => { fetchOptions(); fetchItems(); fetchStats() })
           </div>
           <div class="mb-3">
             <label class="form-label small text-muted">Парфюм (ID)</label>
-            <input v-model="toEdit.perfume" type="text" list="oiPerfumesList" class="form-control" autocomplete="off">
+            <input v-model="toEdit.perfume" @input="onEditPerfumeInput" type="text" list="oiPerfumesList" class="form-control" autocomplete="off">
           </div>
           <div class="row g-2">
             <div class="col-6"><label class="form-label small text-muted">Количество</label><input v-model="toEdit.quantity" type="number" min="1" class="form-control"></div>

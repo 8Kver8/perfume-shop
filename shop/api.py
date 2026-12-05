@@ -139,8 +139,11 @@ class CategoryViewSet(
     def get_queryset(self):
         qs = super().get_queryset()
         name = self.request.query_params.get('name')
+        description = self.request.query_params.get('description')
         if name:
             qs = qs.filter(name__icontains=name)
+        if description:
+            qs = qs.filter(description__icontains=description)
         return qs
 
     @action(detail=False, methods=['GET'], url_path='options')
@@ -276,6 +279,7 @@ class PerfumeGalleryViewSet(
     def get_queryset(self):
         qs = super().get_queryset()
         perfume = parse_int_param(self.request, 'perfume', positive=True)
+        perfume_name = self.request.query_params.get('perfume_name')
         caption = self.request.query_params.get('caption')
         if perfume is not None:
             qs = qs.filter(perfume_id=perfume)
@@ -329,9 +333,11 @@ class OrderViewSet(
         status_val = self.request.query_params.get('status')
         client_id = parse_int_param(self.request, 'client', positive=True)
         client_username = self.request.query_params.get('client_username')
+        manager_username = self.request.query_params.get('manager_username')
         perfume_name = self.request.query_params.get('perfume_name')
         delivery_address = self.request.query_params.get('delivery_address')
         tracking_number = self.request.query_params.get('tracking_number')
+        comment = self.request.query_params.get('comment')
         price_min = parse_decimal_param(self.request, 'price_min')
         price_max = parse_decimal_param(self.request, 'price_max')
 
@@ -343,10 +349,17 @@ class OrderViewSet(
             qs = qs.filter(client_id=client_id)
         if client_username:
             qs = qs.filter(client__username__icontains=client_username)
+        if manager_username:
+            qs = qs.filter(manager__username__icontains=manager_username)
+        if perfume_name:
+            matching_orders = OrderItem.objects.filter(perfume__name__icontains=perfume_name).values('order_id')
+            qs = qs.filter(id__in=matching_orders)
         if delivery_address:
             qs = qs.filter(delivery_address__icontains=delivery_address)
         if tracking_number:
             qs = qs.filter(tracking_number__icontains=tracking_number)
+        if comment:
+            qs = qs.filter(comment__icontains=comment)
         if price_min is not None:
             qs = qs.filter(total_price__gte=price_min)
         if price_max is not None:
@@ -475,6 +488,8 @@ class OrderItemViewSet(
         order_id = parse_int_param(self.request, 'order', positive=True)
         client_username = self.request.query_params.get('client_username')
         perfume_name = self.request.query_params.get('perfume_name')
+        quantity_min = parse_int_param(self.request, 'quantity_min')
+        quantity_max = parse_int_param(self.request, 'quantity_max')
         price_min = parse_decimal_param(self.request, 'price_min')
         price_max = parse_decimal_param(self.request, 'price_max')
 
@@ -484,6 +499,10 @@ class OrderItemViewSet(
             qs = qs.filter(order__client__username__icontains=client_username)
         if perfume_name:
             qs = qs.filter(perfume__name__icontains=perfume_name)
+        if quantity_min is not None:
+            qs = qs.filter(quantity__gte=quantity_min)
+        if quantity_max is not None:
+            qs = qs.filter(quantity__lte=quantity_max)
         if price_min is not None:
             qs = qs.filter(price_at_purchase__gte=price_min)
         if price_max is not None:

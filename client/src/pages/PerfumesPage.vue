@@ -223,6 +223,10 @@ onBeforeMount(() => { fetchOptions(); fetchPerfumes(); fetchStats() })
             <input v-model="filters.name" type="text" class="form-control form-control-sm" placeholder="Например: Rose">
           </div>
           <div class="mb-2">
+            <label class="form-label small text-muted mb-1">Описание</label>
+            <input v-model="filters.description" type="text" class="form-control form-control-sm" placeholder="Например: сандал, ирис...">
+          </div>
+          <div class="mb-2">
             <label class="form-label small text-muted mb-1">Бренд</label>
             <select v-model="filters.brand" class="form-select form-select-sm">
               <option value="">Все бренды</option>
