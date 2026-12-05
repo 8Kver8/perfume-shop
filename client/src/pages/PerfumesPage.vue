@@ -201,6 +201,9 @@ onBeforeMount(() => { fetchOptions(); fetchPerfumes(); fetchStats() })
   <div class="container my-4">
     <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
       <h1 class="h3 mb-0">{{ canManage ? 'Парфюмы' : 'Каталог ароматов' }}</h1>
+      <a v-if="isSuperuser" href="/api/perfumes/generate-excel/" class="btn btn-success btn-sm">
+        <i class="bi bi-file-earmark-excel me-1"></i>Excel
+      </a>
     </div>
 
     <div class="row g-4 align-items-start">

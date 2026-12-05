@@ -12,9 +12,13 @@ from shop.api import (
     OrderViewSet,
     PerfumeGalleryViewSet,
     PerfumeViewSet,
+    ProfileViewSet,
+    UserViewSet,
 )
 
 router = DefaultRouter()
+router.register('profile', ProfileViewSet, basename='profile')
+router.register('users', UserViewSet, basename='users')
 router.register('brands', BrandViewSet, basename='brands')
 router.register('categories', CategoryViewSet, basename='categories')
 router.register('perfumes', PerfumeViewSet, basename='perfumes')
@@ -25,4 +29,4 @@ router.register('order-items', OrderItemViewSet, basename='order-items')
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('api/', include(router.urls)),
-] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT) + static(settings.STATIC_URL, document_root=settings.STATIC_ROOT) + debug_toolbar_urls()
+] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)   + static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)   + debug_toolbar_urls()
