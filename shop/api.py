@@ -2,6 +2,7 @@ import io
 import time
 from decimal import Decimal, InvalidOperation
 
+import pyotp
 from django.contrib.auth import authenticate, login as django_login, logout as django_logout
 from django.contrib.auth.models import User
 from django.db import transaction
@@ -22,7 +23,9 @@ from shop.models import Brand, Category, Order, OrderItem, Perfume, PerfumeGalle
 from shop.permissions import (
     AdminWrites,
     CatalogManagerWrites,
+    IsAdminOrManager,
     OrderEditor,
+    TotpRequired,
     is_manager,
 )
 from shop.serializers import (
@@ -93,7 +96,7 @@ class BrandViewSet(
     queryset = Brand.objects.all().order_by('-id')
     serializer_class = BrandSerializer
     pagination_class = StandardPagination
-    permission_classes = [AdminWrites]
+    permission_classes = [AdminWrites, TotpRequired]
 
     def get_queryset(self):
         qs = super().get_queryset()
@@ -134,7 +137,7 @@ class CategoryViewSet(
     queryset = Category.objects.all().order_by('-id')
     serializer_class = CategorySerializer
     pagination_class = StandardPagination
-    permission_classes = [AdminWrites]
+    permission_classes = [AdminWrites, TotpRequired]
 
     def get_queryset(self):
         qs = super().get_queryset()
@@ -175,7 +178,7 @@ class PerfumeViewSet(
     queryset = Perfume.objects.select_related('brand', 'category').prefetch_related('gallery').order_by('-id')
     serializer_class = PerfumeSerializer
     pagination_class = StandardPagination
-    permission_classes = [CatalogManagerWrites]
+    permission_classes = [CatalogManagerWrites, TotpRequired]
 
     def get_queryset(self):
         qs = super().get_queryset()
@@ -274,7 +277,7 @@ class PerfumeGalleryViewSet(
     queryset = PerfumeGallery.objects.select_related('perfume', 'perfume__brand').order_by('-id')
     serializer_class = PerfumeGallerySerializer
     pagination_class = StandardPagination
-    permission_classes = [CatalogManagerWrites]
+    permission_classes = [CatalogManagerWrites, TotpRequired]
 
     def get_queryset(self):
         qs = super().get_queryset()
@@ -314,11 +317,11 @@ class OrderViewSet(
     queryset = Order.objects.select_related('client__profile', 'manager').prefetch_related('items__perfume')
     serializer_class = OrderSerializer
     pagination_class = StandardPagination
-    permission_classes = [AdminWrites]
+    permission_classes = [AdminWrites, TotpRequired]
 
     def get_permissions(self):
         if self.action in ('update', 'partial_update'):
-            return [OrderEditor()]
+            return [OrderEditor(), TotpRequired()]
         return super().get_permissions()
 
     def get_queryset(self):
@@ -452,7 +455,7 @@ class OrderItemViewSet(
     queryset = OrderItem.objects.select_related('order', 'order__client', 'perfume').order_by('-id')
     serializer_class = OrderItemSerializer
     pagination_class = StandardPagination
-    permission_classes = [AdminWrites]
+    permission_classes = [AdminWrites, TotpRequired]
 
     def _sync_order_total(self, order):
         if not order:
@@ -559,3 +562,34 @@ class ProfileViewSet(GenericViewSet):
         django_logout(request)
         return Response({'success': True})
 
+    @action(detail=False, url_path='refresh-totp', methods=['POST'], permission_classes=[IsAdminOrManager])
+    def refresh_totp(self, request, *args, **kwargs):
+        profile = request.user.profile
+        random_str = pyotp.random_base32()
+        profile.totp_key = random_str
+        profile.save(update_fields=['totp_key'])
+        request.session['totp_activated'] = False
+        request.session['totp_timeout'] = 0
+
+        k = pyotp.totp.TOTP(profile.totp_key)
+        url = k.provisioning_uri(name=request.user.username, issuer_name='PerfumeShop')
+        return Response({'url': url})
+
+    @action(detail=False, url_path='validate-totp', methods=['POST'], permission_classes=[IsAdminOrManager])
+    def validate_totp(self, request, *args, **kwargs):
+        class InnerSerializer(serializers.Serializer):
+            key = serializers.CharField()
+
+        serializer = InnerSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        totp_key = request.user.profile.totp_key
+        k = pyotp.totp.TOTP(totp_key) if totp_key else None
+        if k and k.verify(serializer.validated_data['key']):
+            request.session['totp_activated'] = True
+            request.session['totp_timeout'] = time.time() + 60
+            return Response({'status': 'ok'})
+
+        request.session['totp_activated'] = False
+        request.session['totp_timeout'] = 0
+        return Response({'status': 'restricted'})
