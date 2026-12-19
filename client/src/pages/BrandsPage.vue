@@ -149,7 +149,7 @@ onBeforeMount(() => { fetchBrands(); fetchStats() })
             <div class="col-md-3"><div class="form-floating"><input v-model="brandToAdd.country" type="text" class="form-control" id="bCountry" placeholder="Страна" required><label for="bCountry">Страна</label></div></div>
             <div class="col-md-5"><input ref="addLogoRef" type="file" accept="image/*" class="form-control" @change="onAddLogoChange"></div>
             <div v-if="addLogoPreview" class="col-auto mt-2"><img :src="addLogoPreview" class="rounded border" style="max-height: 60px; cursor: pointer" @click="activeImageUrl = addLogoPreview" data-bs-toggle="modal" data-bs-target="#brandZoomModal"></div>
-            <div class="col-12 mt-2"><button class="btn btn-primary btn-sm px-4">Сохранить бренд</button></div>
+            <div class="col-12 mt-2 d-flex justify-content-end"><button class="btn btn-primary btn-sm px-4">Сохранить бренд</button></div>
           </div>
         </form>
 

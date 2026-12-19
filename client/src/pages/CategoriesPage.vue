@@ -149,7 +149,7 @@ onBeforeMount(() => { fetchCategories(); fetchStats() })
             <div class="col-md-4"><div class="form-floating"><input v-model="catToAdd.description" type="text" class="form-control" id="cDesc" placeholder="Описание"><label for="cDesc">Описание</label></div></div>
             <div class="col-md-5"><input ref="addPicRef" type="file" accept="image/*" class="form-control" @change="onAddPicChange"></div>
             <div v-if="addPicPreview" class="col-auto mt-2"><img :src="addPicPreview" class="rounded border" style="max-height: 60px; cursor: pointer" @click="activeImageUrl = addPicPreview" data-bs-toggle="modal" data-bs-target="#catZoomModal"></div>
-            <div class="col-12 mt-2"><button class="btn btn-primary btn-sm px-4">Сохранить категорию</button></div>
+            <div class="col-12 mt-2 d-flex justify-content-end"><button class="btn btn-primary btn-sm px-4">Сохранить категорию</button></div>
           </div>
         </form>
 
